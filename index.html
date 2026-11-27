@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HCI Digital Knowledge Hub &amp; Interactive Showcase</title>
+  <!-- Google Font: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              800: '#312e81',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base typography & accessibility variables */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-muted: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --border-subtle: #cbd5e1;
+      --accent: #3730a3;
+      --accent-hover: #312e81;
+      --focus-ring: #2563eb;
+    }
+
+    /* High-Contrast Mode (WCAG AAA compliant override) */
+    html.high-contrast {
+      --bg-page: #000000;
+      --bg-surface: #0a0a0a;
+      --bg-muted: #171717;
+      --text-primary: #ffffff;
+      --text-secondary: #facc15;
+      --border-subtle: #ffffff;
+      --accent: #facc15;
+      --accent-hover: #fde047;
+      --focus-ring: #38bdf8;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* High contrast specific overrides for utility classes */
+    html.high-contrast .hc-surface {
+      background-color: #0a0a0a !important;
+      color: #ffffff !important;
+      border-color: #ffffff !important;
+    }
+
+    html.high-contrast .hc-muted {
+      background-color: #171717 !important;
+      color: #ffffff !important;
+      border-color: #ffffff !important;
+    }
+
+    html.high-contrast .hc-text-muted {
+      color: #e2e8f0 !important;
+    }
+
+    html.high-contrast .hc-accent-text {
+      color: #facc15 !important;
+    }
+
+    html.high-contrast .hc-btn-primary {
+      background-color: #facc15 !important;
+      color: #000000 !important;
+      border: 2px solid #ffffff !important;
+      font-weight: 700 !important;
+    }
+
+    html.high-contrast .hc-btn-secondary {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      border: 2px solid #ffffff !important;
+    }
+
+    /* Visible, unmistakable keyboard focus indicators */
+    *:focus-visible {
+      outline: 3px solid var(--focus-ring) !important;
+      outline-offset: 3px !important;
+      border-radius: 6px;
+    }
+
+    /* Reduced Motion Support (both OS media query and manual toggle) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    html.reduced-motion *,
+    html.reduced-motion *::before,
+    html.reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Skip Link styling */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      z-index: 100;
+      padding: 0.75rem 1.25rem;
+      background: #1e1b4b;
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      transition: top 0.15s ease;
+    }
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    /* Scroll offset for sticky header */
+    section[id] {
+      scroll-margin-top: 5.5rem;
+    }
+
+    /* Subtle pulse for live feedback sandbox */
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .animate-soft-pulse {
+      animation: softPulse 0.35s ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-200 selection:text-indigo-950">
+  <!-- Skip Navigation Link for Screen Readers & Keyboard Users -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Live Status Region for Screen Reader Announcements -->
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP STICKY NAVIGATION BAR + ACCESSIBILITY CONTROLS                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-300 hc-surface shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
+        <!-- Brand Identity -->
+        <a href="#home" class="flex items-center gap-3 group rounded-lg p-1" aria-label="HCI Digital Knowledge Hub Home">
+          <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center font-mono font-bold text-lg shadow-sm hc-btn-primary" aria-hidden="true">
+            HCI
+          </div>
+          <div class="leading-tight">
+            <span class="block font-extrabold text-slate-900 text-sm sm:text-base tracking-tight hc-accent-text">HCI Knowledge Hub</span>
+            <span class="block text-xs text-slate-600 font-medium hc-text-muted">HCI II Capstone Showcase</span>
+          </div>
+        </a>
+
+        <!-- Desktop Primary Navigation (5 Core Modules) -->
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-1">
+          <a href="#home" data-nav="home" class="nav-link px-3 py-2 rounded-lg text-sm font-semibold text-brand-700 bg-brand-50 transition">
+            Home
+          </a>
+          <a href="#core-concepts" data-nav="core-concepts" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+            Core Concepts
+          </a>
+          <a href="#usability-heuristics" data-nav="usability-heuristics" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+            Usability Heuristics
+          </a>
+          <a href="#emerging-trends" data-nav="emerging-trends" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+            Emerging Trends
+          </a>
+          <a href="#team-references" data-nav="team-references" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition">
+            Team &amp; References
+          </a>
+        </nav>
+
+        <!-- Accessibility Controls + Mobile Menu Trigger -->
+        <div class="flex items-center gap-2">
+          <!-- High Contrast Toggle -->
+          <button
+            id="toggle-contrast"
+            type="button"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold transition hc-btn-secondary"
+            title="Toggle High-Contrast WCAG AAA Mode"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor"></path>
+            </svg>
+            <span class="hidden sm:inline">High Contrast</span>
+          </button>
+
+          <!-- Reduced Motion Toggle -->
+          <button
+            id="toggle-motion"
+            type="button"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-semibold transition hc-btn-secondary"
+            title="Toggle Reduced Motion"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="hidden md:inline">Reduce Motion</span>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+            aria-label="Open navigation menu"
+            class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-lg border border-slate-300 text-slate-800 hover:bg-slate-100 hc-btn-secondary"
+          >
+            <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reading Progress Bar -->
+      <div class="w-full h-1 bg-slate-200 overflow-hidden" aria-hidden="true">
+        <div id="scroll-progress-bar" class="h-full bg-brand-600 transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav id="mobile-nav-drawer" aria-label="Mobile Navigation" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 hc-surface">
+      <a href="#home" data-nav="home" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-semibold bg-brand-50 text-brand-700">1. Home &amp; Intro to HCI</a>
+      <a href="#core-concepts" data-nav="core-concepts" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">2. Core Concepts &amp; Foundations</a>
+      <a href="#usability-heuristics" data-nav="usability-heuristics" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">3. Usability Heuristics</a>
+      <a href="#emerging-trends" data-nav="emerging-trends" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">4. Emerging Trends</a>
+      <a href="#team-references" data-nav="team-references" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">5. Team &amp; References</a>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT AREA                                                     -->
+  <!-- ===================================================================== -->
+  <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-20 sm:space-y-28">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: HOMEPAGE / INTRODUCTION TO HCI                           -->
+    <!-- =================================================================== -->
+    <section id="home" aria-labelledby="home-heading" class="space-y-12">
+      <!-- Hero Banner -->
+      <div class="rounded-3xl bg-white border border-slate-300 p-6 sm:p-10 lg:p-12 shadow-sm hc-surface">
+        <div class="max-w-3xl space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-xs sm:text-sm font-semibold hc-muted">
+            <span class="w-2 h-2 rounded-full bg-brand-600" aria-hidden="true"></span>
+            Human-Computer Interaction II &bull; Interactive Capstone
+          </div>
+          <h1 id="home-heading" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+            Bridging Human Cognition and Computational Systems
+          </h1>
+          <p class="text-base sm:text-lg text-slate-700 max-w-2xl hc-text-muted">
+            <strong>Human-Computer Interaction (HCI)</strong> is the multidisciplinary study of how people design, perceive, learn, and interact with computing technology. This living showcase teaches foundational theory while modeling WCAG accessibility, cognitive ergonomics, and user-centered design in every interaction.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#core-concepts" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm sm:text-base shadow-sm transition hc-btn-primary">
+              Explore Core Concepts &rarr;
+            </a>
+            <a href="#usability-heuristics" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 font-semibold text-sm sm:text-base transition hc-btn-secondary">
+              Test Usability Heuristics
+            </a>
+          </div>
+        </div>
+
+        <!-- Value Proposition Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-10 pt-8 border-t border-slate-200">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hc-muted">
+            <h2 class="font-bold text-slate-900 text-base mb-1">1. Cognitive Ergonomics</h2>
+            <p class="text-sm text-slate-700 hc-text-muted">Minimizing extraneous cognitive load so users focus on goals rather than deciphering interface mechanics.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hc-muted">
+            <h2 class="font-bold text-slate-900 text-base mb-1">2. Universal Accessibility</h2>
+            <p class="text-sm text-slate-700 hc-text-muted">Designing equitable interfaces perceivable, operable, and understandable across diverse abilities and devices.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hc-muted">
+            <h2 class="font-bold text-slate-900 text-base mb-1">3. Empirical Evaluation</h2>
+            <p class="text-sm text-slate-700 hc-text-muted">Validating design hypotheses through usability heuristics, think-aloud protocols, and measurable task metrics.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Timeline of HCI Eras -->
+      <div class="rounded-3xl bg-white border border-slate-300 p-6 sm:p-8 shadow-sm hc-surface" aria-labelledby="timeline-heading">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-700 hc-accent-text">Historical Evolution</span>
+            <h2 id="timeline-heading" class="text-2xl font-bold text-slate-900 mt-1">Interactive Evolution of HCI Paradigms</h2>
+          </div>
+          <p class="text-sm text-slate-600 hc-text-muted">Select an era to examine its primary interaction paradigm and cognitive shift.</p>
+        </div>
+
+        <!-- Era Selector Buttons -->
+        <div role="tablist" aria-label="HCI Historical Eras" class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3 mb-6" id="era-tablist">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Era Detail Panel -->
+        <div id="era-detail-panel" role="tabpanel" tabindex="0" class="rounded-2xl bg-slate-50 border border-slate-300 p-5 sm:p-6 hc-muted">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Quick Navigation Module Cards -->
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 mb-4">Curriculum Modules Overview</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <a href="#core-concepts" class="group rounded-2xl bg-white border border-slate-300 p-5 hover:border-brand-600 shadow-sm transition hc-surface">
+            <span class="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-900 mb-3">Module 01</span>
+            <h3 class="font-bold text-lg text-slate-900 group-hover:text-brand-700 hc-accent-text">Core Concepts</h3>
+            <p class="text-sm text-slate-600 mt-1.5 hc-text-muted">Norman’s 7-Stage Action Cycle, Gulfs of Execution &amp; Evaluation, and live Signifier Sandbox.</p>
+          </a>
+          <a href="#usability-heuristics" class="group rounded-2xl bg-white border border-slate-300 p-5 hover:border-brand-600 shadow-sm transition hc-surface">
+            <span class="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-900 mb-3">Module 02</span>
+            <h3 class="font-bold text-lg text-slate-900 group-hover:text-brand-700 hc-accent-text">Usability Heuristics</h3>
+            <p class="text-sm text-slate-600 mt-1.5 hc-text-muted">Nielsen’s 10 Heuristics with interactive Do vs. Don’t UI comparisons and severity scale.</p>
+          </a>
+          <a href="#emerging-trends" class="group rounded-2xl bg-white border border-slate-300 p-5 hover:border-brand-600 shadow-sm transition hc-surface">
+            <span class="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 mb-3">Module 03</span>
+            <h3 class="font-bold text-lg text-slate-900 group-hover:text-brand-700 hc-accent-text">Emerging Trends</h3>
+            <p class="text-sm text-slate-600 mt-1.5 hc-text-muted">Multimodal Voice/NUI, Spatial AR/VR ergonomics, and Human-AI explainability controls.</p>
+          </a>
+          <a href="#team-references" class="group rounded-2xl bg-white border border-slate-300 p-5 hover:border-brand-600 shadow-sm transition hc-surface">
+            <span class="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-slate-200 text-slate-900 mb-3">Module 04</span>
+            <h3 class="font-bold text-lg text-slate-900 group-hover:text-brand-700 hc-accent-text">Team &amp; Docs</h3>
+            <p class="text-sm text-slate-600 mt-1.5 hc-text-muted">Capstone architecture, WCAG 2.2 compliance audit summary, team roles, and references.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: CORE CONCEPTS & FOUNDATIONS                              -->
+    <!-- =================================================================== -->
+    <section id="core-concepts" aria-labelledby="concepts-heading" class="space-y-8">
+      <div class="border-b border-slate-300 pb-4">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-700 hc-accent-text">Module 01 &bull; Conceptual Frameworks</span>
+        <h2 id="concepts-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Core Concepts &amp; Foundations</h2>
+        <p class="text-slate-700 mt-2 max-w-3xl hc-text-muted">
+          Effective interfaces bridge the psychological gap between a user's mental model and a system's physical implementation. Explore Donald Norman’s Action Cycle and test signifiers live below.
+        </p>
+      </div>
+
+      <!-- Part A: Interactive Norman's 7-Stage Action Cycle -->
+      <div class="rounded-3xl bg-white border border-slate-300 p-6 sm:p-8 shadow-sm hc-surface">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Norman’s 7-Stage Action Cycle</h3>
+            <p class="text-sm text-slate-600 mt-1 hc-text-muted">Click any stage to inspect how users bridge the <strong>Gulf of Execution</strong> and <strong>Gulf of Evaluation</strong>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <span class="px-3 py-1.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200">Goal Formation</span>
+            <span class="px-3 py-1.5 rounded-full bg-blue-100 text-blue-900 border border-blue-200">Gulf of Execution (Stages 2–4)</span>
+            <span class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">Gulf of Evaluation (Stages 5–7)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Interactive Stage Buttons -->
+          <div class="lg:col-span-6 space-y-2.5" role="listbox" aria-label="Seven Stages of Action" id="norman-stages-list">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Selected Stage Inspector Card -->
+          <div id="norman-stage-inspector" class="lg:col-span-6 rounded-2xl bg-slate-50 border border-slate-300 p-6 space-y-4 hc-muted" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: Interactive Affordances, Signifiers & Feedback Live Sandbox -->
+      <div class="rounded-3xl bg-white border border-slate-300 p-6 sm:p-8 shadow-sm hc-surface">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Interactive Sandbox: Affordances, Signifiers &amp; Feedback</h3>
+            <p class="text-sm text-slate-600 mt-1 hc-text-muted">
+              Switch between <strong>Broken UX</strong> (missing signifiers &amp; silent state) and <strong>Exemplary HCI</strong> (clear affordances, accessible labels, and immediate feedback).
+            </p>
+          </div>
+
+          <!-- Mode Switcher -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-300 hc-muted" role="group" aria-label="Sandbox UX Mode">
+            <button
+              id="sandbox-mode-good"
+              type="button"
+              aria-pressed="true"
+              class="px-4 py-2 rounded-lg text-sm font-bold bg-brand-700 text-white shadow-sm transition hc-btn-primary"
+            >
+              Exemplary HCI Mode
+            </button>
+            <button
+              id="sandbox-mode-bad"
+              type="button"
+              aria-pressed="false"
+              class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-slate-900 transition"
+            >
+              Broken Signifiers Mode
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Interactive Test Widget -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-center">
+          <div class="lg:col-span-7 rounded-2xl border-2 border-dashed border-slate-300 p-6 bg-slate-50 hc-muted" id="sandbox-stage">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Real-Time HCI Diagnostic Log -->
+          <div class="lg:col-span-5 rounded-2xl bg-slate-900 text-slate-100 p-5 space-y-3 font-mono text-xs sm:text-sm">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+              <span class="font-bold text-indigo-300">HCI Diagnostic Telemetry</span>
+              <span id="sandbox-badge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs">WCAG &amp; Norman Pass</span>
+            </div>
+            <ul id="sandbox-diagnostics" class="space-y-2 text-slate-300">
+              <!-- Populated by JS -->
+            </ul>
+            <div class="pt-2 border-t border-slate-800 text-xs text-slate-400">
+              Last user action: <span id="sandbox-event-log" class="text-amber-300">Awaiting interaction...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: USABILITY HEURISTICS & EVALUATION METHODS                -->
+    <!-- =================================================================== -->
+    <section id="usability-heuristics" aria-labelledby="heuristics-heading" class="space-y-8">
+      <div class="border-b border-slate-300 pb-4">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-700 hc-accent-text">Module 02 &bull; Nielsen Norman Group Framework</span>
+        <h2 id="heuristics-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Usability Heuristics &amp; Evaluation Methods</h2>
+        <p class="text-slate-700 mt-2 max-w-3xl hc-text-muted">
+          Jakob Nielsen’s 10 general principles for interaction design. Filter by cognitive domain and toggle each card’s live UI demo between <strong>Do (Best Practice)</strong> and <strong>Don’t (Anti-Pattern)</strong>.
+        </p>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter Heuristics by Category">
+          <button type="button" data-hfilter="all" aria-pressed="true" class="hfilter-btn px-4 py-2 rounded-xl text-sm font-bold bg-brand-700 text-white hc-btn-primary">
+            All 10 Heuristics
+          </button>
+          <button type="button" data-hfilter="feedback" aria-pressed="false" class="hfilter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 hc-btn-secondary">
+            Feedback &amp; Clarity
+          </button>
+          <button type="button" data-hfilter="control" aria-pressed="false" class="hfilter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 hc-btn-secondary">
+            Control &amp; Consistency
+          </button>
+          <button type="button" data-hfilter="error" aria-pressed="false" class="hfilter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 hc-btn-secondary">
+            Error Management &amp; Help
+          </button>
+        </div>
+
+        <span id="heuristics-count" class="text-sm font-semibold text-slate-600 hc-text-muted">Showing 10 of 10 heuristics</span>
+      </div>
+
+      <!-- 10 Heuristics Interactive Grid -->
+      <div id="heuristics-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Heuristic Evaluation Severity Rating Scale Reference -->
+      <div class="rounded-3xl bg-white border border-slate-300 p-6 sm:p-8 shadow-sm hc-surface">
+        <h3 class="text-xl font-bold text-slate-900">Heuristic Evaluation &amp; Severity Rating Scale (0–4)</h3>
+        <p class="text-sm text-slate-600 mt-1 mb-5 hc-text-muted">
+          During a formal Heuristic Evaluation, 3–5 independent evaluators inspect the UI and rate discovered usability violations using Nielsen’s severity scale:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hc-muted">
+            <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-900">Rating 0</span>
+            <h4 class="font-bold text-sm mt-2">Not a Problem</h4>
+            <p class="text-xs text-slate-600 mt-1 hc-text-muted">Disagreement that this constitutes a genuine usability issue.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hc-muted">
+            <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-900">Rating 1</span>
+            <h4 class="font-bold text-sm mt-2">Cosmetic Only</h4>
+            <p class="text-xs text-slate-600 mt-1 hc-text-muted">Fix only if extra project time is available.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hc-muted">
+            <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-900">Rating 2</span>
+            <h4 class="font-bold text-sm mt-2">Minor Problem</h4>
+            <p class="text-xs text-slate-600 mt-1 hc-text-muted">Low priority fix; causes slight hesitation.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hc-muted">
+            <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-orange-100 text-orange-900">Rating 3</span>
+            <h4 class="font-bold text-sm mt-2">Major Problem</h4>
+            <p class="text-xs text-slate-600 mt-1 hc-text-muted">High priority fix; significantly impedes task completion.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hc-muted">
+            <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-rose-100 text-rose-900">Rating 4</span>
+            <h4 class="font-bold text-sm mt-2">Catastrophe</h4>
+            <p class="text-xs text-slate-600 mt-1 hc-text-muted">Imperative to fix before release; blocks user success.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: EMERGING TRENDS & ADVANCED HCI                           -->
+    <!-- =================================================================== -->
+    <section id="emerging-trends" aria-labelledby="trends-heading" class="space-y-8">
+      <div class="border-b border-slate-300 pb-4">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-700 hc-accent-text">Module 03 &bull; Next-Generation Paradigms</span>
+        <h2 id="trends-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Emerging Trends &amp; Advanced HCI</h2>
+        <p class="text-slate-700 mt-2 max-w-3xl hc-text-muted">
+          As interfaces move beyond flat screens into voice, spatial environments, and probabilistic AI agents, HCI expands to address multimodal fusion, spatial ergonomics, and human-AI calibration.
+        </p>
+      </div>
+
+      <!-- Accessible Tabs for Advanced HCI Domains -->
+      <div class="rounded-3xl bg-white border border-slate-300 p-6 sm:p-8 shadow-sm hc-surface">
+        <div role="tablist" aria-label="Emerging HCI Domains" class="flex flex-wrap gap-2 border-b border-slate-200 pb-4 mb-6">
+          <button
+            id="tab-ai"
+            role="tab"
+            type="button"
+            aria-selected="true"
+            aria-controls="panel-ai"
+            class="trend-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white hc-btn-primary"
+          >
+            1. Human-AI Interaction &amp; XAI
+          </button>
+          <button
+            id="tab-multimodal"
+            role="tab"
+            type="button"
+            aria-selected="false"
+            aria-controls="panel-multimodal"
+            class="trend-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 hc-btn-secondary"
+          >
+            2. Multimodal &amp; Voice / NUI
+          </button>
+          <button
+            id="tab-spatial"
+            role="tab"
+            type="button"
+            aria-selected="false"
+            aria-controls="panel-spatial"
+            class="trend-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 hc-btn-secondary"
+          >
+            3. AR/VR Spatial Computing
+          </button>
+        </div>
+
+        <!-- TAB PANEL 1: HUMAN-AI INTERACTION (WITH INTERACTIVE CONFIDENCE/XAI DEMO) -->
+        <div id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" class="trend-panel space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 space-y-4">
+              <h3 class="text-xl font-bold text-slate-900">Calibrating Trust in Probabilistic AI Interfaces</h3>
+              <p class="text-sm sm:text-base text-slate-700 hc-text-muted">
+                Unlike deterministic buttons, generative and predictive AI systems produce probabilistic outputs. Good <strong>Human-AI Interaction (HAX)</strong> avoids automation bias by surfacing confidence levels, citations, and human-in-the-loop override controls.
+              </p>
+              <ul class="space-y-2 text-sm text-slate-700 hc-text-muted">
+                <li class="flex items-start gap-2"><span class="font-bold text-brand-700 hc-accent-text">&bull;</span> <strong>Appropriate Reliance:</strong> Communicate uncertainty transparently when model confidence drops.</li>
+                <li class="flex items-start gap-2"><span class="font-bold text-brand-700 hc-accent-text">&bull;</span> <strong>Explainability (XAI):</strong> Highlight which input features influenced the model's recommendation.</li>
+                <li class="flex items-start gap-2"><span class="font-bold text-brand-700 hc-accent-text">&bull;</span> <strong>Graceful Override:</strong> Allow effortless human editing or rejection without workflow friction.</li>
+              </ul>
+            </div>
+
+            <!-- Interactive AI Explainability & Confidence Simulator -->
+            <div class="lg:col-span-6 rounded-2xl bg-slate-50 border border-slate-300 p-5 sm:p-6 space-y-4 hc-muted">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-brand-700 hc-accent-text">Interactive HAX Demo</span>
+                <span class="text-xs font-semibold text-slate-600 hc-text-muted">Adjust Model Confidence</span>
+              </div>
+
+              <div>
+                <label for="ai-confidence-slider" class="flex justify-between text-sm font-semibold mb-1.5">
+                  <span>Simulated Model Confidence Score:</span>
+                  <span id="ai-confidence-value" class="font-mono font-bold text-brand-700 hc-accent-text">88% (High)</span>
+                </label>
+                <input
+                  id="ai-confidence-slider"
+                  type="range"
+                  min="25"
+                  max="98"
+                  value="88"
+                  class="w-full accent-indigo-700 cursor-pointer"
+                />
+              </div>
+
+              <!-- Dynamic AI Output Card -->
+              <div id="ai-output-card" class="rounded-xl bg-white border border-slate-300 p-4 space-y-3 hc-surface">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: MULTIMODAL & VOICE / NUI -->
+        <div id="panel-multimodal" role="tabpanel" aria-labelledby="tab-multimodal" class="trend-panel hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <h3 class="text-xl font-bold text-slate-900">Multimodal &amp; Natural User Interfaces (NUI)</h3>
+              <p class="text-sm sm:text-base text-slate-700 hc-text-muted">
+                Multimodal systems combine speech, touch, gaze, and gesture so users can choose the most ergonomic channel for their environment—such as speaking while driving or tapping in a noisy room.
+              </p>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 hc-muted">
+                <h4 class="font-bold text-sm text-slate-900">Key HCI Design Principles for Voice &amp; NUI:</h4>
+                <ul class="text-sm text-slate-700 space-y-1.5 hc-text-muted">
+                  <li><strong>1. Discoverability:</strong> Voice lacks visual menus; provide brief prompt suggestions without overwhelming working memory.</li>
+                  <li><strong>2. Turn-Taking Cues:</strong> Clearly signify listening, processing, and speaking states visually and audibly.</li>
+                  <li><strong>3. Disambiguation:</strong> Confirm high-stakes voice commands ("Transfer $500?") before execution.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-300 p-5 space-y-4 hc-muted">
+              <h4 class="font-bold text-base text-slate-900">Modality Trade-Off Matrix</h4>
+              <div class="space-y-3 text-sm">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 hc-surface">
+                  <div class="font-bold text-brand-700 hc-accent-text">Voice / Conversational UI</div>
+                  <p class="text-xs text-slate-600 mt-1 hc-text-muted"><strong>Strength:</strong> Hands-free, fast intent expression.<br><strong>Constraint:</strong> High working-memory load, low privacy in public.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 hc-surface">
+                  <div class="font-bold text-brand-700 hc-accent-text">Touch + Gaze Fusion</div>
+                  <p class="text-xs text-slate-600 mt-1 hc-text-muted"><strong>Strength:</strong> "Look and pinch" reduces physical arm reach.<br><strong>Constraint:</strong> Requires Midas-touch filtering (distinguishing casual looking from selection).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 3: AR/VR SPATIAL COMPUTING -->
+        <div id="panel-spatial" role="tabpanel" aria-labelledby="tab-spatial" class="trend-panel hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <h3 class="text-xl font-bold text-slate-900">AR/VR Spatial Computing &amp; Ergonomics</h3>
+              <p class="text-sm sm:text-base text-slate-700 hc-text-muted">
+                Spatial computing replaces 2D viewports with 3D volumetric canvases. Designers must respect human biomechanics, depth perception, and vestibular comfort.
+              </p>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 hc-muted">
+                <h4 class="font-bold text-sm text-slate-900">Critical Spatial HCI Guardrails:</h4>
+                <ul class="text-sm text-slate-700 space-y-1.5 hc-text-muted">
+                  <li><strong>Preventing Gorilla Arm:</strong> Place frequent controls within comfortable waist-to-chest reach zones rather than sustained shoulder-height mid-air floating panels.</li>
+                  <li><strong>Vergence-Accommodation Comfort:</strong> Keep primary UI planes between 1.2m and 2.5m virtual depth to minimize eye strain.</li>
+                  <li><strong>Motion-to-Photon Latency:</strong> Maintain &lt;20ms head-tracking latency and offer snap-turning/vignetting to prevent cybersickness.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 border border-slate-300 p-5 flex flex-col justify-between hc-muted">
+              <div>
+                <h4 class="font-bold text-base text-slate-900 mb-2">Spatial Ergonomic Zones</h4>
+                <p class="text-xs text-slate-600 mb-4 hc-text-muted">Recommended angular and depth placement for head-mounted displays:</p>
+                <div class="space-y-2.5 text-xs sm:text-sm">
+                  <div class="flex justify-between items-center p-3 rounded-xl bg-white border border-slate-200 hc-surface">
+                    <span class="font-semibold">Content Zone (Readability)</span>
+                    <span class="font-mono font-bold text-emerald-700 hc-accent-text">&plusmn;15&deg; Pitch / &plusmn;30&deg; Yaw</span>
+                  </div>
+                  <div class="flex justify-between items-center p-3 rounded-xl bg-white border border-slate-200 hc-surface">
+                    <span class="font-semibold">Optimal UI Depth</span>
+                    <span class="font-mono font-bold text-brand-700 hc-accent-text">1.2m – 2.0m</span>
+                  </div>
+                  <div class="flex justify-between items-center p-3 rounded-xl bg-white border border-slate-200 hc-surface">
+                    <span class="font-semibold">Minimum Target Angular Size</span>
+                    <span class="font-mono font-bold text-amber-700 hc-accent-text">&ge; 1.5&deg; Visual Angle</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: ABOUT THE TEAM, ARCHITECTURE DOCS & REFERENCES           -->
+    <!-- =================================================================== -->
+    <section id="team-references" aria-labelledby="team-heading" class="space-y-8">
+      <div class="border-b border-slate-300 pb-4">
+        <span class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-700 hc-accent-text">Module 04 &bull; Documentation &amp; Scholarship</span>
+        <h2 id="team-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">About the Team, Architecture &amp; References</h2>
+        <p class="text-slate-700 mt-2 max-w-3xl hc-text-muted">
+          Project contributors, HCI engineering documentation, WCAG 2.2 AA/AAA self-audit summary, and foundational literature cited throughout this showcase.
+        </p>
+      </div>
+
+      <!-- Team Role Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <article class="rounded-2xl bg-white border border-slate-300 p-5 shadow-sm hc-surface">
+          <div class="w-11 h-11 rounded-full bg-brand-700 text-white font-bold flex items-center justify-center mb-3 hc-btn-primary" aria-hidden="true">01</div>
+          <h3 class="font-bold text-base text-slate-900">Lead UX Architect &amp; IA</h3>
+          <p class="text-xs font-mono text-brand-700 mt-0.5 hc-accent-text">Team Member 1 &bull; Information Architecture</p>
+          <p class="text-sm text-slate-600 mt-2.5 hc-text-muted">Designed the 5-module navigation taxonomy, progressive disclosure flows, and mental-model alignment.</p>
+        </article>
+
+        <article class="rounded-2xl bg-white border border-slate-300 p-5 shadow-sm hc-surface">
+          <div class="w-11 h-11 rounded-full bg-brand-700 text-white font-bold flex items-center justify-center mb-3 hc-btn-primary" aria-hidden="true">02</div>
+          <h3 class="font-bold text-base text-slate-900">Interaction Engineer</h3>
+          <p class="text-xs font-mono text-brand-700 mt-0.5 hc-accent-text">Team Member 2 &bull; Frontend &amp; Sandboxes</p>
+          <p class="text-sm text-slate-600 mt-2.5 hc-text-muted">Engineered Norman’s Action Cycle inspector, live signifier sandbox, and interactive heuristic comparisons.</p>
+        </article>
+
+        <article class="rounded-2xl bg-white border border-slate-300 p-5 shadow-sm hc-surface">
+          <div class="w-11 h-11 rounded-full bg-brand-700 text-white font-bold flex items-center justify-center mb-3 hc-btn-primary" aria-hidden="true">03</div>
+          <h3 class="font-bold text-base text-slate-900">Accessibility &amp; QA Lead</h3>
+          <p class="text-xs font-mono text-brand-700 mt-0.5 hc-accent-text">Team Member 3 &bull; WCAG 2.2 Compliance</p>
+          <p class="text-sm text-slate-600 mt-2.5 hc-text-muted">Implemented semantic ARIA landmarks, high-contrast AAA theme, keyboard focus rings, and reduced-motion modes.</p>
+        </article>
+
+        <article class="rounded-2xl bg-white border border-slate-300 p-5 shadow-sm hc-surface">
+          <div class="w-11 h-11 rounded-full bg-brand-700 text-white font-bold flex items-center justify-center mb-3 hc-btn-primary" aria-hidden="true">04</div>
+          <h3 class="font-bold text-base text-slate-900">HCI Research &amp; Evaluation</h3>
+          <p class="text-xs font-mono text-brand-700 mt-0.5 hc-accent-text">Team Member 4 &bull; Content &amp; Testing</p>
+          <p class="text-sm text-slate-600 mt-2.5 hc-text-muted">Synthesized academic literature, curated heuristic Do/Don’t cases, and conducted peer usability testing.</p>
+        </article>
+      </div>
+
+      <!-- Architecture & WCAG Compliance Documentation Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-white border border-slate-300 p-6 sm:p-8 shadow-sm space-y-4 hc-surface">
+          <h3 class="text-xl font-bold text-slate-900">HCI Engineering &amp; WCAG Audit Summary</h3>
+          <ul class="space-y-3 text-sm text-slate-700 hc-text-muted">
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200 hc-muted">
+              <strong>Perceivable (WCAG 1.4):</strong> Default palette exceeds 7:1 contrast on primary text; one-click <em>High Contrast</em> toggle switches to pure black/white/yellow AAA contrast.
+            </li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200 hc-muted">
+              <strong>Operable (WCAG 2.1 &amp; 2.4):</strong> Full keyboard navigation, skip-to-content link, visible 3px focus rings, &ge;44px touch targets, and <em>Reduce Motion</em> toggle.
+            </li>
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200 hc-muted">
+              <strong>Understandable &amp; Robust (WCAG 3.3 &amp; 4.1):</strong> Semantic HTML5 landmarks (<code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>), ARIA tablists, and live regions (<code>aria-live</code>).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Academic References (APA / ACM Format) -->
+        <div class="rounded-3xl bg-white border border-slate-300 p-6 sm:p-8 shadow-sm space-y-4 hc-surface">
+          <h3 class="text-xl font-bold text-slate-900">Academic &amp; Standards References</h3>
+          <ol class="space-y-3 text-sm text-slate-700 list-decimal list-inside hc-text-muted">
+            <li class="leading-relaxed">
+              <strong>Norman, D. A.</strong> (2013). <em>The Design of Everyday Things</em> (Revised &amp; Expanded ed.). Basic Books. (Action Cycle, Affordances, Signifiers, Mental Models).
+            </li>
+            <li class="leading-relaxed">
+              <strong>Nielsen, J.</strong> (1994). Enhancing the explanatory power of usability heuristics. <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em>, 152–158.
+            </li>
+            <li class="leading-relaxed">
+              <strong>Shneiderman, B., Plaisant, C., Cohen, M., Jacobs, S., Elmqvist, N., &amp; Diakopoulos, N.</strong> (2016). <em>Designing the User Interface: Strategies for Effective Human-Computer Interaction</em> (6th ed.). Pearson.
+            </li>
+            <li class="leading-relaxed">
+              <strong>Amershi, S., et al.</strong> (2019). Guidelines for Human-AI Interaction. <em>Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems</em>, Paper 3, 1–13.
+            </li>
+            <li class="leading-relaxed">
+              <strong>W3C Web Accessibility Initiative (WAI).</strong> (2023). <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>. World Wide Web Consortium.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-slate-300 bg-white mt-16 py-8 hc-surface">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600 hc-text-muted">
+      <p><strong>HCI Digital Knowledge Hub &amp; Interactive Showcase</strong> &bull; Human-Computer Interaction II Capstone Project</p>
+      <a href="#home" class="font-semibold text-brand-700 hover:underline hc-accent-text">Back to top &uarr;</a>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & INTERACTIVE DATA MODULES                          -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Utility: Screen reader live announcement
+      const announcer = document.getElementById('a11y-announcer');
+      function announce(message) {
+        if (!announcer) return;
+        announcer.textContent = '';
+        setTimeout(() => {
+          announcer.textContent = message;
+        }, 50);
+      }
+
+      // ===================================================================
+      // 1. ACCESSIBILITY CONTROLS & NAVIGATION STATE
+      // ===================================================================
+      const htmlEl = document.documentElement;
+      const contrastBtn = document.getElementById('toggle-contrast');
+      const motionBtn = document.getElementById('toggle-motion');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+      const menuIconOpen = document.getElementById('menu-icon-open');
+      const menuIconClose = document.getElementById('menu-icon-close');
+
+      contrastBtn.addEventListener('click', () => {
+        const isHC = htmlEl.classList.toggle('high-contrast');
+        contrastBtn.setAttribute('aria-pressed', String(isHC));
+        announce(isHC ? 'High contrast mode enabled.' : 'High contrast mode disabled.');
+      });
+
+      motionBtn.addEventListener('click', () => {
+        const isRM = htmlEl.classList.toggle('reduced-motion');
+        motionBtn.setAttribute('aria-pressed', String(isRM));
+        announce(isRM ? 'Reduced motion enabled.' : 'Reduced motion disabled.');
+      });
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = !mobileNavDrawer.classList.contains('hidden');
+        mobileNavDrawer.classList.toggle('hidden', isOpen);
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+        menuIconOpen.classList.toggle('hidden', !isOpen);
+        menuIconClose.classList.toggle('hidden', isOpen);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileNavDrawer.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          menuIconOpen.classList.remove('hidden');
+          menuIconClose.classList.add('hidden');
+        });
+      });
+
+      // Scroll Progress Bar & Active Section Observer
+      const progressBar = document.getElementById('scroll-progress-bar');
+      const navLinks = document.querySelectorAll('.nav-link');
+      const sections = ['home', 'core-concepts', 'usability-heuristics', 'emerging-trends', 'team-references'];
+
+      function updateScrollState() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        progressBar.style.width = progress + '%';
+
+        let currentSection = sections[0];
+        for (const id of sections) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= 140) {
+            currentSection = id;
+          }
+        }
+
+        navLinks.forEach((link) => {
+          const isMatch = link.getAttribute('data-nav') === currentSection;
+          link.classList.toggle('text-brand-700', isMatch);
+          link.classList.toggle('bg-brand-50', isMatch);
+          link.classList.toggle('font-semibold', isMatch);
+          link.classList.toggle('text-slate-700', !isMatch);
+          link.classList.toggle('font-medium', !isMatch);
+          if (isMatch) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      window.addEventListener('scroll', updateScrollState, { passive: true });
+      updateScrollState();
+
+      // ===================================================================
+      // 2. SECTION 1: INTERACTIVE TIMELINE OF HCI ERAS
+      // ===================================================================
+      const hciEras = [
+        {
+          id: 'cli',
+          years: '1960s–1970s',
+          title: 'Command-Line (CLI)',
+          paradigm: 'Syntax-Driven Recall',
+          summary: 'Users communicated via typed text commands on monochrome terminals. Interaction required memorizing exact command flags and directory syntax.',
+          challenge: 'High recall load; zero visual signifiers for available actions.',
+          breakthrough: 'Batch-to-interactive timesharing enabled real-time human-computer dialogue.'
+        },
+        {
+          id: 'gui',
+          years: '1980s–1990s',
+          title: 'Graphical UI (WIMP)',
+          paradigm: 'Direct Manipulation',
+          summary: 'Windows, Icons, Menus, and Pointers (Xerox Star, Apple Macintosh) replaced command recall with visual recognition and spatial metaphors.',
+          challenge: 'Desktop metaphor clutter and deep nested menu hierarchies.',
+          breakthrough: 'Shneiderman’s Direct Manipulation: continuous visual representation and reversible actions.'
+        },
+        {
+          id: 'web-mobile',
+          years: '2000s–2010s',
+          title: 'Web & Multi-Touch',
+          paradigm: 'Gestural & Ubiquitous',
+          summary: 'Hypertext networks and capacitive touchscreens (pinch, swipe, tap) made computing pocket-sized, social, and always connected.',
+          challenge: 'Loss of hover states on touchscreens and "flat design" stripping away button signifiers.',
+          breakthrough: 'Responsive fluid layouts and physics-based inertial scrolling.'
+        },
+        {
+          id: 'spatial',
+          years: '2020s',
+          title: 'Spatial & AR/VR',
+          paradigm: '3D Embodied Interaction',
+          summary: 'Head-mounted displays blend digital interfaces into physical rooms using eye gaze, hand micro-gestures, and spatial audio.',
+          challenge: 'Physical fatigue ("gorilla arm"), depth vergence strain, and motion sickness.',
+          breakthrough: 'Gaze-and-pinch indirect targeting reduces physical reach effort.'
+        },
+        {
+          id: 'human-ai',
+          years: 'Present & Beyond',
+          title: 'Human-AI Co-Creation',
+          paradigm: 'Intent-Based Specification',
+          summary: 'Large foundation models shift interaction from step-by-step commands to expressing high-level goals and refining probabilistic outputs.',
+          challenge: 'Hallucinations, opaque reasoning, and over-reliance (automation bias).',
+          breakthrough: 'Explainable AI (XAI) confidence indicators and human-in-the-loop controls.'
+        }
+      ];
+
+      const eraTablist = document.getElementById('era-tablist');
+      const eraDetailPanel = document.getElementById('era-detail-panel');
+
+      function renderEra(index) {
+        const era = hciEras[index];
+        eraTablist.querySelectorAll('button').forEach((btn, idx) => {
+          const active = idx === index;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'p-3 rounded-xl text-left border-2 border-brand-700 bg-brand-50 text-brand-900 font-bold shadow-sm transition hc-btn-primary'
+            : 'p-3 rounded-xl text-left border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-medium transition hc-btn-secondary';
+        });
+
+        eraDetailPanel.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+            <div>
+              <span class="font-mono text-xs font-bold text-brand-700 hc-accent-text">${era.years}</span>
+              <h3 class="text-xl font-extrabold text-slate-900">${era.title}</h3>
+            </div>
+            <span class="self-start sm:self-center px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-bold">
+              Paradigm: ${era.paradigm}
+            </span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 mt-4 hc-text-muted">${era.summary}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 hc-surface">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-700 hc-accent-text">Primary HCI Challenge</span>
+              <p class="text-sm text-slate-700 mt-1 hc-text-muted">${era.challenge}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 hc-surface">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 hc-accent-text">Key Milestone</span>
+              <p class="text-sm text-slate-700 mt-1 hc-text-muted">${era.breakthrough}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      hciEras.forEach((era, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.innerHTML = `<span class="block text-[11px] font-mono opacity-80">${era.years}</span><span class="block text-xs sm:text-sm truncate">${era.title}</span>`;
+        btn.addEventListener('click', () => {
+          renderEra(index);
+          announce(`Selected era: ${era.title}`);
+        });
+        eraTablist.appendChild(btn);
+      });
+      renderEra(0);
+
+      // ===================================================================
+      // 3. SECTION 2A: NORMAN'S 7-STAGE ACTION CYCLE
+      // ===================================================================
+      const normanStages = [
+        {
+          num: 1,
+          phase: 'Goal',
+          badgeClass: 'bg-indigo-100 text-indigo-900',
+          title: 'Forming the Goal',
+          question: 'What do I want to accomplish?',
+          explanation: 'The user establishes a high-level intent in human terms (e.g., "I want to submit my final HCI report before 9 PM").',
+          designImplication: 'Align system workflows with real-world user goals rather than internal database structures.'
+        },
+        {
+          num: 2,
+          phase: 'Gulf of Execution',
+          badgeClass: 'bg-blue-100 text-blue-900',
+          title: 'Forming the Intention',
+          question: 'What action options will achieve my goal?',
+          explanation: 'The user translates their abstract goal into a specific intention within the interface (e.g., "I need to upload a PDF and click Submit").',
+          designImplication: 'Provide clear conceptual models and visible primary calls-to-action.'
+        },
+        {
+          num: 3,
+          phase: 'Gulf of Execution',
+          badgeClass: 'bg-blue-100 text-blue-900',
+          title: 'Specifying an Action Sequence',
+          question: 'What exact steps do I need to take?',
+          explanation: 'Planning the exact sequence of clicks, keystrokes, or gestures required by the UI.',
+          designImplication: 'Minimize step count, group related inputs logically, and supply clear signifiers.'
+        },
+        {
+          num: 4,
+          phase: 'Gulf of Execution',
+          badgeClass: 'bg-blue-100 text-blue-900',
+          title: 'Executing the Action',
+          question: 'How do I physically perform the step?',
+          explanation: 'Physically clicking the button, typing text, or tapping the screen.',
+          designImplication: 'Apply Fitts’s Law: make interactive targets adequately sized (44x44px+) with generous spacing.'
+        },
+        {
+          num: 5,
+          phase: 'Gulf of Evaluation',
+          badgeClass: 'bg-emerald-100 text-emerald-900',
+          title: 'Perceiving the State of the World',
+          question: 'What just happened on screen?',
+          explanation: 'The user senses visual, auditory, or haptic changes triggered by their action.',
+          designImplication: 'Deliver immediate, noticeable feedback (e.g., progress indicators, state transitions, ARIA live updates).'
+        },
+        {
+          num: 6,
+          phase: 'Gulf of Evaluation',
+          badgeClass: 'bg-emerald-100 text-emerald-900',
+          title: 'Interpreting the Perception',
+          question: 'What does this system state mean?',
+          explanation: 'Decoding error codes, icons, or status messages into human meaning.',
+          designImplication: 'Use plain language instead of cryptic codes ("File exceeds 10 MB" instead of "ERR_413").'
+        },
+        {
+          num: 7,
+          phase: 'Gulf of Evaluation',
+          badgeClass: 'bg-emerald-100 text-emerald-900',
+          title: 'Comparing Outcome with the Goal',
+          question: 'Did I achieve what I set out to do?',
+          explanation: 'Evaluating whether the new state satisfies the original goal formed in Stage 1.',
+          designImplication: 'Provide unambiguous confirmation receipts and clear next-step options.'
+        }
+      ];
+
+      const stagesListEl = document.getElementById('norman-stages-list');
+      const stageInspectorEl = document.getElementById('norman-stage-inspector');
+
+      function renderNormanStage(index) {
+        const s = normanStages[index];
+        stagesListEl.querySelectorAll('button').forEach((btn, idx) => {
+          const active = idx === index;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'w-full flex items-center justify-between p-3.5 rounded-xl border-2 border-brand-700 bg-brand-50 text-left font-bold shadow-sm transition hc-btn-primary'
+            : 'w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-left font-medium transition hc-btn-secondary';
+        });
+
+        stageInspectorEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-brand-700 hc-accent-text">Stage 0${s.num} of 07</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${s.badgeClass}">${s.phase}</span>
+          </div>
+          <h4 class="text-xl font-extrabold text-slate-900">${s.title}</h4>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 hc-surface">
+            <span class="text-xs font-mono uppercase text-slate-500 hc-text-muted">User’s Internal Question</span>
+            <p class="font-semibold text-slate-900 mt-0.5">“${s.question}”</p>
+          </div>
+          <p class="text-sm sm:text-base text-slate-700 hc-text-muted">${s.explanation}</p>
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 hc-surface">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-800 hc-accent-text">HCI Design Principle</span>
+            <p class="text-sm text-slate-800 mt-1 hc-text-muted">${s.designImplication}</p>
+          </div>
+        `;
+      }
+
+      normanStages.forEach((stage, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'option');
+        btn.innerHTML = `
+          <span class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-900 font-mono text-xs font-bold flex items-center justify-center shrink-0">${stage.num}</span>
+            <span class="text-sm sm:text-base">${stage.title}</span>
+          </span>
+          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${stage.badgeClass} hidden sm:inline-block">${stage.phase}</span>
+        `;
+        btn.addEventListener('click', () => renderNormanStage(idx));
+        stagesListEl.appendChild(btn);
+      });
+      renderNormanStage(0);
+
+      // ===================================================================
+      // 4. SECTION 2B: AFFORDANCES, SIGNIFIERS & FEEDBACK LIVE SANDBOX
+      // ===================================================================
+      const sandboxStage = document.getElementById('sandbox-stage');
+      const sandboxDiagnostics = document.getElementById('sandbox-diagnostics');
+      const sandboxBadge = document.getElementById('sandbox-badge');
+      const sandboxEventLog = document.getElementById('sandbox-event-log');
+      const btnModeGood = document.getElementById('sandbox-mode-good');
+      const btnModeBad = document.getElementById('sandbox-mode-bad');
+
+      let isGoodSandbox = true;
+
+      function renderSandbox() {
+        btnModeGood.setAttribute('aria-pressed', String(isGoodSandbox));
+        btnModeBad.setAttribute('aria-pressed', String(!isGoodSandbox));
+
+        if (isGoodSandbox) {
+          btnModeGood.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-brand-700 text-white shadow-sm transition hc-btn-primary';
+          btnModeBad.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-slate-900 transition';
+          sandboxBadge.textContent = 'Exemplary HCI';
+          sandboxBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs';
+
+          sandboxDiagnostics.innerHTML = `
+            <li>&#10003; <strong>Signifier:</strong> Persistent label + format hint clarifies expected input.</li>
+            <li>&#10003; <strong>Affordance:</strong> Raised button with cursor &amp; hover state signals clickability.</li>
+            <li>&#10003; <strong>Feedback:</strong> Immediate validation + loading/confirmation state bridges Gulf of Evaluation.</li>
+          `;
+
+          sandboxStage.innerHTML = `
+            <form id="sandbox-form" class="space-y-4" novalidate>
+              <div>
+                <label for="sb-email" class="block text-sm font-bold text-slate-900">
+                  University Email Address <span class="text-rose-700" aria-hidden="true">*</span>
+                </label>
+                <p id="sb-email-hint" class="text-xs text-slate-600 mt-0.5 hc-text-muted">Format: student@university.edu (receives instant submission receipt)</p>
+                <input
+                  id="sb-email"
+                  type="email"
+                  aria-describedby="sb-email-hint"
+                  placeholder="alex.rivera@university.edu"
+                  class="mt-1.5 w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-400 bg-white text-slate-900 text-sm focus:border-brand-700"
+                />
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-sm transition cursor-pointer hc-btn-primary"
+                >
+                  <span>Submit Capstone Project</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </button>
+                <button
+                  type="button"
+                  id="sb-reset-btn"
+                  class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-sm font-semibold hc-btn-secondary"
+                >
+                  Clear
+                </button>
+              </div>
+              <div id="sb-feedback-banner" role="status" class="hidden rounded-xl p-3.5 text-sm font-medium"></div>
+            </form>
+          `;
+
+          const form = document.getElementById('sandbox-form');
+          const input = document.getElementById('sb-email');
+          const banner = document.getElementById('sb-feedback-banner');
+          const resetBtn = document.getElementById('sb-reset-btn');
+
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = input.value.trim();
+            banner.classList.remove('hidden', 'bg-rose-50', 'text-rose-900', 'border-rose-300', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+            if (!val || !val.includes('@')) {
+              banner.classList.add('bg-rose-50', 'text-rose-900', 'border', 'border-rose-300');
+              banner.innerHTML = '<strong>Action Required:</strong> Please enter a valid email address containing "@" so we can send your receipt.';
+              input.setAttribute('aria-invalid', 'true');
+              input.focus();
+              sandboxEventLog.textContent = 'Constructive error feedback displayed & focus guided to invalid input.';
+            } else {
+              input.removeAttribute('aria-invalid');
+              banner.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-300');
+              banner.innerHTML = `<strong>Confirmed:</strong> Capstone submission logged. Receipt dispatched to <u>${val}</u>.`;
+              sandboxEventLog.textContent = 'Positive system state confirmation rendered.';
+            }
+          });
+
+          resetBtn.addEventListener('click', () => {
+            input.value = '';
+            input.removeAttribute('aria-invalid');
+            banner.classList.add('hidden');
+            sandboxEventLog.textContent = 'Form cleared cleanly (user control & freedom).';
+          });
+        } else {
+          btnModeBad.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-rose-700 text-white shadow-sm transition hc-btn-primary';
+          btnModeGood.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-slate-900 transition';
+          sandboxBadge.textContent = '4 Heuristic Violations';
+          sandboxBadge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs';
+
+          sandboxDiagnostics.innerHTML = `
+            <li>&#10007; <strong>Missing Signifier:</strong> Placeholder disappears on typing; no persistent label.</li>
+            <li>&#10007; <strong>False Affordance:</strong> "Submit" looks like plain static text (no border, shadow, or pointer).</li>
+            <li>&#10007; <strong>Gulf of Evaluation Failure:</strong> Clicking produces zero visual response.</li>
+          `;
+
+          sandboxStage.innerHTML = `
+            <div class="space-y-4">
+              <p class="text-xs font-mono text-rose-700 font-semibold hc-accent-text">[Anti-Pattern Simulation: Try interacting with the unlabelled box and flat text below]</p>
+              <input
+                id="sb-bad-input"
+                type="text"
+                placeholder="Enter info..."
+                class="w-full px-3 py-2 bg-transparent border-b border-slate-300 text-slate-500 text-sm"
+              />
+              <div class="flex items-center gap-6 pt-1">
+                <span id="sb-bad-submit" class="text-sm text-slate-500 select-none">Submit</span>
+                <span id="sb-bad-wipe" class="text-sm text-slate-500 select-none">Cancel</span>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('sb-bad-submit').addEventListener('click', () => {
+            sandboxEventLog.textContent = 'Clicked "Submit" -> SILENT FAILURE! User has no idea if it worked.';
+          });
+          document.getElementById('sb-bad-wipe').addEventListener('click', () => {
+            document.getElementById('sb-bad-input').value = '';
+            sandboxEventLog.textContent = 'Clicked "Cancel" -> Instantly wiped data without confirmation!';
+          });
+        }
+      }
+
+      btnModeGood.addEventListener('click', () => {
+        isGoodSandbox = true;
+        renderSandbox();
+      });
+      btnModeBad.addEventListener('click', () => {
+        isGoodSandbox = false;
+        renderSandbox();
+      });
+      renderSandbox();
+
+      // ===================================================================
+      // 5. SECTION 3: NIELSEN'S 10 USABILITY HEURISTICS (WITH DO/DON'T TOGGLES)
+      // ===================================================================
+      const heuristicsData = [
+        {
+          id: 1,
+          category: 'feedback',
+          title: 'Visibility of System Status',
+          summary: 'Keep users informed about what is going on through appropriate feedback within reasonable time.',
+          doExample: 'Uploading file: 72% complete (2.1 MB of 2.9 MB) — ~3 seconds remaining.',
+          dontExample: 'Spinning grey wheel with no percentage or frozen screen for 15 seconds.'
+        },
+        {
+          id: 2,
+          category: 'feedback',
+          title: 'Match Between System & Real World',
+          summary: 'Speak the user’s language with familiar words, phrases, and concepts rather than system-oriented jargon.',
+          doExample: 'Button says "Move to Trash" and shows a familiar folder/trash metaphor.',
+          dontExample: 'Dialog asks: "Execute unlinking of inode pointer 0x8F4A?"'
+        },
+        {
+          id: 3,
+          category: 'control',
+          title: 'User Control and Freedom',
+          summary: 'Users often perform actions by mistake and need a clearly marked "emergency exit" such as Undo and Redo.',
+          doExample: 'Toast notification: "Message archived." [Undo] button available for 10 seconds.',
+          dontExample: 'Accidental swipe permanently deletes an email with no Undo or Trash folder.'
+        },
+        {
+          id: 4,
+          category: 'control',
+          title: 'Consistency and Standards',
+          summary: 'Users should not have to wonder whether different words, situations, or actions mean the same thing.',
+          doExample: 'Primary action buttons stay right-aligned and use consistent terminology ("Save") across all screens.',
+          dontExample: 'Page 1 calls it "Submit", Page 2 calls it "Commit", and Page 3 swaps OK/Cancel positions.'
+        },
+        {
+          id: 5,
+          category: 'error',
+          title: 'Error Prevention',
+          summary: 'Eliminate error-prone conditions or check for them and present users with a confirmation option before committing.',
+          doExample: 'Disable "Book Return Flight" dates earlier than departure date; require typing project name to delete.',
+          dontExample: 'Allow user to fill out a 20-field form and reject it at the end for picking a past date.'
+        },
+        {
+          id: 6,
+          category: 'feedback',
+          title: 'Recognition Rather Than Recall',
+          summary: 'Minimize the user’s memory load by making elements, actions, and options visible.',
+          doExample: 'Search bar displays recent queries and autocomplete suggestions as you type.',
+          dontExample: 'Requiring users to memorize exact 8-digit department codes from a separate PDF manual.'
+        },
+        {
+          id: 7,
+          category: 'control',
+          title: 'Flexibility and Efficiency of Use',
+          summary: 'Accelerators—unseen by the novice user—may often speed up interaction for the expert user.',
+          doExample: 'Clean toolbar for beginners plus Cmd/Ctrl+K command palette and keyboard shortcuts for power users.',
+          dontExample: 'Forcing expert users through 5 mandatory wizard modals for every repetitive task.'
+        },
+        {
+          id: 8,
+          category: 'feedback',
+          title: 'Aesthetic and Minimalist Design',
+          summary: 'Interfaces should not contain irrelevant information that competes with relevant units of information.',
+          doExample: 'Focused checkout card showing item, total cost, shipping, and primary pay button.',
+          dontExample: 'Cluttering checkout with 6 promotional banners, animated tickers, and unrelated links.'
+        },
+        {
+          id: 9,
+          category: 'error',
+          title: 'Help Users Recognize, Diagnose & Recover from Errors',
+          summary: 'Error messages should be expressed in plain language, precisely indicate the problem, and constructively suggest a solution.',
+          doExample: '"Password needs at least 1 number. Add a digit (0–9) to continue."',
+          dontExample: '"Validation Error: RegEx mismatch on field_pwd_hash."'
+        },
+        {
+          id: 10,
+          category: 'error',
+          title: 'Help and Documentation',
+          summary: 'Provide easy-to-search, task-focused contextual help directly where users need it.',
+          doExample: 'Contextual "?" tooltip beside "Contrast Ratio" explaining the 4.5:1 WCAG AA threshold.',
+          dontExample: 'Linking to a 400-page unsearchable PDF manual in the footer.'
+        }
+      ];
+
+      const heuristicsGrid = document.getElementById('heuristics-grid');
+      const heuristicsCount = document.getElementById('heuristics-count');
+      let currentHeuristicFilter = 'all';
+
+      function renderHeuristics() {
+        const filtered = currentHeuristicFilter === 'all'
+          ? heuristicsData
+          : heuristicsData.filter((h) => h.category === currentHeuristicFilter);
+
+        heuristicsCount.textContent = `Showing ${filtered.length} of ${heuristicsData.length} heuristics`;
+        heuristicsGrid.innerHTML = '';
+
+        filtered.forEach((h) => {
+          const card = document.createElement('article');
+          card.className = 'rounded-2xl bg-white border border-slate-300 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4 hc-surface';
+          card.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-brand-50 text-brand-800 border border-brand-200 hc-muted">
+                  Heuristic #${h.id}
+                </span>
+                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-300 hc-muted" role="group" aria-label="Compare Do and Don't for Heuristic ${h.id}">
+                  <button type="button" data-mode="do" aria-pressed="true" class="h-toggle px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-700 text-white">Do</button>
+                  <button type="button" data-mode="dont" aria-pressed="false" class="h-toggle px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700">Don’t</button>
+                </div>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">${h.title}</h3>
+              <p class="text-sm text-slate-600 hc-text-muted">${h.summary}</p>
+            </div>
+
+            <div class="h-demo-box rounded-xl p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm hc-muted">
+              <span class="block font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-1 hc-accent-text">&#10003; Best Practice (Do)</span>
+              <p>${h.doExample}</p>
+            </div>
+          `;
+
+          const toggleBtns = card.querySelectorAll('.h-toggle');
+          const demoBox = card.querySelector('.h-demo-box');
+
+          toggleBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const mode = btn.getAttribute('data-mode');
+              toggleBtns.forEach((b) => {
+                const isSelected = b === btn;
+                b.setAttribute('aria-pressed', String(isSelected));
+                if (isSelected && mode === 'do') {
+                  b.className = 'h-toggle px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-700 text-white';
+                } else if (isSelected && mode === 'dont') {
+                  b.className = 'h-toggle px-2.5 py-1 rounded-md text-xs font-bold bg-rose-700 text-white';
+                } else {
+                  b.className = 'h-toggle px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700';
+                }
+              });
+
+              if (mode === 'do') {
+                demoBox.className = 'h-demo-box rounded-xl p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm hc-muted';
+                demoBox.innerHTML = `
+                  <span class="block font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-1 hc-accent-text">&#10003; Best Practice (Do)</span>
+                  <p>${h.doExample}</p>
+                `;
+              } else {
+                demoBox.className = 'h-demo-box rounded-xl p-3.5 bg-rose-50 border border-rose-300 text-rose-950 text-xs sm:text-sm hc-muted';
+                demoBox.innerHTML = `
+                  <span class="block font-mono text-[11px] font-bold uppercase tracking-wider text-rose-800 mb-1 hc-accent-text">&#10007; Usability Violation (Don’t)</span>
+                  <p>${h.dontExample}</p>
+                `;
+              }
+            });
+          });
+
+          heuristicsGrid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('.hfilter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentHeuristicFilter = btn.getAttribute('data-hfilter');
+          document.querySelectorAll('.hfilter-btn').forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'hfilter-btn px-4 py-2 rounded-xl text-sm font-bold bg-brand-700 text-white hc-btn-primary'
+              : 'hfilter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 hc-btn-secondary';
+          });
+          renderHeuristics();
+        });
+      });
+      renderHeuristics();
+
+      // ===================================================================
+      // 6. SECTION 4: EMERGING TRENDS TABS & INTERACTIVE HAX CONFIDENCE DEMO
+      // ===================================================================
+      const trendTabs = document.querySelectorAll('.trend-tab');
+      const trendPanels = document.querySelectorAll('.trend-panel');
+
+      trendTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const targetId = tab.getAttribute('aria-controls');
+          trendTabs.forEach((t) => {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', String(selected));
+            t.className = selected
+              ? 'trend-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-brand-700 text-white hc-btn-primary'
+              : 'trend-tab px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 hc-btn-secondary';
+          });
+          trendPanels.forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== targetId);
+          });
+        });
+      });
+
+      const aiSlider = document.getElementById('ai-confidence-slider');
+      const aiConfValue = document.getElementById('ai-confidence-value');
+      const aiOutputCard = document.getElementById('ai-output-card');
+
+      function updateAiDemo() {
+        const val = Number(aiSlider.value);
+        if (val >= 75) {
+          aiConfValue.textContent = `${val}% (High Confidence)`;
+          aiOutputCard.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">Auto-Draft Ready</span>
+              <span class="font-mono text-xs text-slate-500">3 Verified Sources</span>
+            </div>
+            <p class="text-sm text-slate-800 hc-text-muted"><strong>AI Summary:</strong> Contrast ratio measures 8.4:1, exceeding WCAG 2.2 AAA guidelines.</p>
+            <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200 hc-muted">
+              <strong>Why this result?</strong> Foreground #0F172A on background #FFFFFF evaluated across body &amp; heading weights.
+            </div>
+          `;
+        } else if (val >= 50) {
+          aiConfValue.textContent = `${val}% (Moderate — Verify)`;
+          aiOutputCard.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Human Review Suggested</span>
+              <span class="font-mono text-xs text-slate-500">Ambiguous Context</span>
+            </div>
+            <p class="text-sm text-slate-800 hc-text-muted"><strong>AI Draft:</strong> Gradient background may reduce text legibility on small mobile viewports.</p>
+            <div class="text-xs text-amber-900 bg-amber-50 p-2.5 rounded-lg border border-amber-200 hc-muted">
+              <strong>HAX Guardrail:</strong> Model confidence is moderate. Inspect edge contrast manually before approving.
+            </div>
+          `;
+        } else {
+          aiConfValue.textContent = `${val}% (Low — Abstain)`;
+          aiOutputCard.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900 text-xs font-bold">Low Certainty &bull; Human Required</span>
+              <span class="font-mono text-xs text-slate-500">Insufficient Data</span>
+            </div>
+            <p class="text-sm text-slate-800 hc-text-muted"><strong>Graceful Abstention:</strong> Unable to verify screen-reader focus order from static screenshot alone.</p>
+            <div class="text-xs text-rose-900 bg-rose-50 p-2.5 rounded-lg border border-rose-200 hc-muted">
+              <strong>Next Step:</strong> Run live keyboard tab-order test or upload DOM tree for accurate audit.
+            </div>
+          `;
+        }
+      }
+
+      aiSlider.addEventListener('input', updateAiDemo);
+      updateAiDemo();
+    })();
+  </script>
+</body>
+</html>
